@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { createGenesisPluginManager } from "genesis-runtime/plugin-system";
-import createMemoryPlugin from "../../_catalog/genesis-plugins/memory-plugin.js";
+import createMemoryPlugin from "../../_catalog/genesis-plugins/core/memory/memory-plugin.js";
 import { toStandardTask } from "./server/standard-task-view.js";
 
 test("catalog memory learns from a Nova task and feeds it back through worker:prompt:build", async () => {

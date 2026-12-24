@@ -72,7 +72,7 @@ If Nova doesn't hear you:
 
 ## Installing more plugins
 
-- **From a Genesis catalog:** add plugin ids to `enabledPlugins` in `profiles/default.json`, then run `npm run plugins:sync -- --catalog <path-to-catalog>`.
+- **From the [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins):** run `git clone https://github.com/Genesis-Runtime/genesis-plugins.git ../genesis-plugins`, add plugin names to `enabledPlugins` in `profiles/default.json`, then run `npm run plugins:sync`. It lists any npm packages you still need to install. Keep the folder name `genesis-plugins`.
 - **By hand:** put the plugin in its own folder under `plugins/`, with an entry file named `<name>-plugin.js`, and restart Nova.
 
 Plugins run with Nova's own permissions, so only install ones you trust.

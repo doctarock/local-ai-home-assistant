@@ -10,7 +10,8 @@ files served by the same process.
 > **Nova 2:** this reference was carried over from 1.6 and updated for the new
 > file locations and settings. The paths still exist in the Nova 2 code, but
 > request and response details haven't all been rechecked. Many routes need
-> extra Genesis plugins that aren't included in this repository.
+> plugins from the
+> [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins).
 
 There is no OpenAPI/Swagger spec — this document is generated from the route
 handlers directly. See also [PLUGIN-SYSTEM.md](PLUGIN-SYSTEM.md) for the

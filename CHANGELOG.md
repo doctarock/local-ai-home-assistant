@@ -13,7 +13,7 @@ Nova is being refreshed after all. This release rebuilds it on the Genesis runti
 - Node.js 20 or newer is required.
 
 ### Removed
-- Mail, calendar, finance, Home Assistant and similar features now need separate plugins, which aren't included here.
+- Mail, calendar, finance, Home Assistant and similar features are now separate plugins, available from the [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins).
 - Old gateway notes (`readme.txt`, `readme-installer.txt`) and the 1.x installer.
 
 ### Upgrading

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createGenesisPluginManager } from "genesis-runtime/plugin-system";
-import createMemoryPlugin from "../../../_catalog/genesis-plugins/memory-plugin.js";
+import createMemoryPlugin from "../../../_catalog/genesis-plugins/core/memory/memory-plugin.js";
 import { createSandboxStateStore } from "./sandbox-state-store.js";
 import { createMemoryTrustDomain } from "./memory-trust-domain.js";
 import { createNovaTrust } from "../../../nova-identity/lib/trust.js";

@@ -20,7 +20,7 @@ async function withDocuments(run, { retrieval = true } = {}) {
   globalThis.fetch = async () => { throw new Error("qdrant offline"); };
   const manager = createGenesisPluginManager({ fs, path, runtimeRoot: path.join(root, "runtime"), profile: {}, getAppConfig: () => ({}) });
   if (retrieval) {
-    const { default: createRetrievalPlugin } = await import(`../../../_catalog/genesis-plugins/retrieval-plugin.js?case=${Math.random()}`);
+    const { default: createRetrievalPlugin } = await import(`../../../_catalog/genesis-plugins/core/retrieval/retrieval-plugin.js?case=${Math.random()}`);
     manager.use(createRetrievalPlugin);
   }
   const written = new Map();

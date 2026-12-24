@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createGenesisPluginManager } from "genesis-runtime/plugin-system";
-import createModelProviderPlugin from "../../../_catalog/genesis-plugins/model-provider-plugin.js";
+import createModelProviderPlugin from "../../../_catalog/genesis-plugins/core/model-provider/model-provider-plugin.js";
 import { AGENT_BRAINS } from "./observer-core-state.js";
 import { createBrainRegistrySync, novaBrainsToRegistry, registryToNovaBrains } from "./brain-registry-sync.js";
 

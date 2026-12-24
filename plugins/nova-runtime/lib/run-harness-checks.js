@@ -74,35 +74,35 @@ const checks = [
     label: "Syntax checks",
     args: [
       "--check",
-      "../../_catalog/genesis-plugins/developer-tools/lib/brain-tool-workout-service.js"
+      "../../_catalog/genesis-plugins/development/developer-tools/lib/brain-tool-workout-service.js"
     ]
   },
   {
     label: "Syntax checks",
     args: [
       "--check",
-      "../../_catalog/genesis-plugins/developer-tools/public/flight-recorder-tab.js"
+      "../../_catalog/genesis-plugins/development/developer-tools/public/flight-recorder-tab.js"
     ]
   },
   {
     label: "Syntax checks",
     args: [
       "--check",
-      "../../_catalog/genesis-plugins/developer-tools/public/brain-tool-workout-tab.js"
+      "../../_catalog/genesis-plugins/development/developer-tools/public/brain-tool-workout-tab.js"
     ]
   },
   {
     label: "Syntax checks",
     args: [
       "--check",
-      "../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-inspection.js"
+      "../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-inspection.js"
     ]
   },
   {
     label: "Syntax checks",
     args: [
       "--check",
-      "../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-support.js"
+      "../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-support.js"
     ]
   },
   {
@@ -140,10 +140,10 @@ const checks = [
 const requiredTargets = {
   syntax: [
     "run-harness-checks.js",
-    "../../_catalog/genesis-plugins/developer-tools/lib/brain-tool-workout-service.js",
-    "../../_catalog/genesis-plugins/developer-tools/public/brain-tool-workout-tab.js",
-    "../../_catalog/genesis-plugins/developer-tools/public/flight-recorder-tab.js",
-    "../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-inspection.js",
+    "../../_catalog/genesis-plugins/development/developer-tools/lib/brain-tool-workout-service.js",
+    "../../_catalog/genesis-plugins/development/developer-tools/public/brain-tool-workout-tab.js",
+    "../../_catalog/genesis-plugins/development/developer-tools/public/flight-recorder-tab.js",
+    "../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-inspection.js",
     "server/task-flight-recorder-service.js"
   ],
   tests: [
@@ -155,7 +155,7 @@ const requiredTargets = {
 
 const requiredFeatureTokens = [
   {
-    file: "../../_catalog/genesis-plugins/developer-tools/lib/brain-tool-workout-service.js",
+    file: "../../_catalog/genesis-plugins/development/developer-tools/lib/brain-tool-workout-service.js",
     tokens: ["buildWorkoutDiagnosis", "summarizeBrainReadiness", "diagnosis"]
   },
   {
@@ -163,15 +163,15 @@ const requiredFeatureTokens = [
     tokens: ["buildHarnessImprovementBacklog", "backlog", "completionPolicyRejectionCount", "completion_policy_rejection", "Do not repeat that final answer"]
   },
   {
-    file: "../../_catalog/genesis-plugins/developer-tools/public/brain-tool-workout-tab.js",
+    file: "../../_catalog/genesis-plugins/development/developer-tools/public/brain-tool-workout-tab.js",
     tokens: ["renderDiagnosis", "renderReadiness"]
   },
   {
-    file: "../../_catalog/genesis-plugins/developer-tools/public/flight-recorder-tab.js",
+    file: "../../_catalog/genesis-plugins/development/developer-tools/public/flight-recorder-tab.js",
     tokens: ["Improvement Backlog", "fr-backlog", "renderHarnessCheckReport", "renderHarnessCheckHistory", "Trend reasons", "Completion rejects", "Completion rejection reasons"]
   },
   {
-    file: "../../_catalog/genesis-plugins/developer-tools/developer-tools-plugin.js",
+    file: "../../_catalog/genesis-plugins/development/developer-tools/developer-tools-plugin.js",
     tokens: ["harness-check/last-run", "harness-check/history", "summarizeHarnessLastRun", "summarizeHarnessHistory", "duration_regressed"]
   },
   {
@@ -183,7 +183,7 @@ const requiredFeatureTokens = [
     tokens: ["findCasesByMode", "failure_classification", "project_retry_message", "escalation_close_summary", "project_cycle_completion_policy"]
   },
   {
-    file: "../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-inspection.js",
+    file: "../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-inspection.js",
     tokens: ["objectiveAllowsValidationOnlyOutcome", "hasMachineVerifiableValidation"]
   },
   {

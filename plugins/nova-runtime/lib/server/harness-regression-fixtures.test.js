@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { createObserverFailureDomain } from "./observer-failure-domain.js";
-import { createObserverProjectCycleInspection } from "../../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-inspection.js";
-import { createObserverProjectCycleSupport } from "../../../_catalog/genesis-plugins/projects/lib/observer-project-cycle-support.js";
+import { createObserverProjectCycleInspection } from "../../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-inspection.js";
+import { createObserverProjectCycleSupport } from "../../../_catalog/genesis-plugins/development/projects/lib/observer-project-cycle-support.js";
 import { buildRegressionSuiteDefinitions } from "./regression-suites.js";
 
 function createFailureDomain() {

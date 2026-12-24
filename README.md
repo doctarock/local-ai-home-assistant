@@ -28,7 +28,7 @@ This repository contains Nova's host, web interface and engine, plus the default
 | `secrets` | Passwords and tokens, stored in your system's keychain |
 | `model-provider` | Connections to Ollama and other model providers |
 
-Mail, calendar, finance, Home Assistant and similar features need extra plugins, which aren't included here.
+For mail, calendar, finance, Home Assistant and more, see the [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins).
 
 ## Quick start
 
@@ -73,6 +73,7 @@ For document search, voice and other models, see the [installation guide](docs/I
 ## Documentation
 
 - [Installation](docs/INSTALLATION.md)
+- [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins)
 - [Plugin developer guide](docs/PLUGIN-SYSTEM.md)
 - [Standard Genesis hooks](vendor/genesis-runtime/docs/hooks.md)
 - [API reference](docs/API.md)
@@ -92,9 +93,26 @@ For document search, voice and other models, see the [installation guide](docs/I
 | `vendor/genesis-runtime/` | The bundled Genesis runtime |
 | `runtime-data/` | Your settings and data, created on first start |
 
-## Plugins for Nova 1.x
+## More plugins
 
-These were written for 1.x and haven't been tested with Nova 2 as published:
+The [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins) has 51 plugins, sorted by category. To add some, clone it beside your Nova folder:
+
+```bash
+git clone https://github.com/Genesis-Runtime/genesis-plugins.git ../genesis-plugins
+```
+
+Add the names of the plugins you want to `enabledPlugins` in `profiles/default.json`, then run:
+
+```bash
+npm run plugins:sync
+npm start
+```
+
+The library's `agent-runtime` plugin isn't for Nova, which has its own engine.
+
+### Plugins for Nova 1.x
+
+These older versions were written for 1.x and haven't been tested with Nova 2. Many have newer versions in the library:
 
 - [Sprite](https://github.com/doctarock/Sprite-Plugin-for-Home-Assistant)
 - [Multilingual Recognition](https://github.com/doctarock/Multilingual-Recognition-Plugin-for-Home-Assistant)
