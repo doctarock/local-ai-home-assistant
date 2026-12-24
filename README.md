@@ -4,11 +4,21 @@
 
 Nova is a self-hosted AI assistant and operator that runs on your own machine with local models. It has a web control panel, a task queue, sandboxed tools, voice and a 3D avatar.
 
+## Built on Genesis
+
+**Nova is the reference application for [Genesis Runtime](https://github.com/Genesis-Runtime/genesis-runtime).** Genesis was originally extracted from Nova and is now the independent infrastructure underneath it. Nova demonstrates how a complete AI operator can build its own orchestration, identity and autonomy on top of Genesis, while using independently developed plugins for shared capabilities.
+
+| Layer | What it provides | Where it lives |
+|---|---|---|
+| **Nova** | Orchestration, identity, autonomy and the interface | `plugins/nova-runtime`, `plugins/nova-identity`, `plugins/nova-autonomy` and `public/` |
+| **Shared plugins** | Capabilities any Genesis application can use, such as memory, sandboxing and mail | [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins) |
+| **Genesis Runtime** | Plugin hosting, permissions, hooks and tools | [Genesis Runtime](https://github.com/Genesis-Runtime/genesis-runtime), bundled in `vendor/genesis-runtime/` |
+
 ## Nova is back
 
 I said 1.6 would be the last Nova interface release. In the end, I've decided to refresh Nova instead.
 
-Nova 2 keeps the interface, avatar, voice and queue-first way of working, and rebuilds what's underneath on [Genesis](https://github.com/Genesis-Runtime/genesis-runtime), the plugin runtime that was originally extracted from Nova. Nova's own engine is now a set of plugins too.
+Nova 2 keeps the interface, avatar, voice and queue-first way of working, and rebuilds what's underneath on Genesis. Nova's own engine is now a set of plugins too.
 
 **This is an alpha.** Please read [What's in this release](#whats-in-this-release) before installing.
 
