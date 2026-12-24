@@ -2,13 +2,15 @@
 
 ## 1. Overview
 
-The Observer server is a single Express 4 (ESM) application defined in
-[`nova-observer/server.js`](../nova-observer/server.js), which composes route
-modules from `nova-observer/server/*.js` via `composeObserverServer()`
-(`nova-observer/server/observer-server-composition.js`). There is no separate
-client/backend split: the browser UI in `nova-observer/public/` is static
-assets served by the same process, and calls back into the routes documented
-below.
+Nova is an Express 4 (ESM) application. The host is [`server.js`](../server.js);
+Nova's routes are registered by the `nova-runtime` plugin from
+`plugins/nova-runtime/lib/server/*.js`. The browser UI in `public/` is static
+files served by the same process.
+
+> **Nova 2:** this reference was carried over from 1.6 and updated for the new
+> file locations and settings. The paths still exist in the Nova 2 code, but
+> request and response details haven't all been rechecked. Many routes need
+> extra Genesis plugins that aren't included in this repository.
 
 There is no OpenAPI/Swagger spec — this document is generated from the route
 handlers directly. See also [PLUGIN-SYSTEM.md](PLUGIN-SYSTEM.md) for the
@@ -20,7 +22,7 @@ the server root, e.g. `http://127.0.0.1:3220`.
 
 ## 2. Auth model
 
-Defined in `nova-observer/server/observer-admin-security.js`, wired globally
+Defined in `vendor/genesis-runtime/lib/admin-security.js`, wired globally
 via `registerAdminSecurityMiddleware(app)`.
 
 There are two independent gates:
@@ -34,7 +36,7 @@ There are two independent gates:
    enrolled, the UI session starts "locked" until unlocked via trusted voice
    (`POST /api/security/unlock`) or a recovery ticket
    (`POST /api/security/server-unlock` → `POST /api/security/claim-server-unlock`).
-   Sessions auto-relock after `OBSERVER_UI_LOCK_INACTIVITY_MS` (default 30
+   Sessions auto-relock after `GENESIS_UI_LOCK_INACTIVITY_MS` (default 30
    min) of inactivity. With no voice profile enrolled, the UI is always
    unlocked.
 
@@ -53,8 +55,8 @@ There are two independent gates:
   perform their own inline `x-admin-token` check (same token, belt-and-braces).
 - A sliding-window rate limiter applies to intake POSTs
   (`/api/tasks/triage`, `/api/agent/run`, `/api/tasks/enqueue`): default 40
-  requests / 60s (`OBSERVER_INTAKE_RATE_LIMIT_MAX` /
-  `OBSERVER_INTAKE_RATE_LIMIT_WINDOW_MS`), returns `429` with a `Retry-After`
+  requests / 60s (`GENESIS_RATE_LIMIT_MAX` /
+  `GENESIS_RATE_LIMIT_WINDOW_MS`), returns `429` with a `Retry-After`
   header when exceeded.
 - **Everything else has no gate** — e.g. `GET /api/tasks/list`,
   `POST /api/cron/add`, `POST /api/secrets`, all `/api/iot/*`, all
@@ -74,7 +76,7 @@ consumed client-side with `EventSource`:
 | `GET /events/logs` | Streams raw server log lines: `data: {ts, line}` per event; first line is `[observer] connected`. |
 | `GET /events/observer` | Streams structured observer events: `data: {ts, type, ...}` (e.g. `intake.request_queued`). |
 
-## 4. Runtime & bootstrap — `server/runtime-domain.js`
+## 4. Runtime & bootstrap — `plugins/nova-runtime/lib/server/runtime-domain.js`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -82,14 +84,14 @@ consumed client-side with `EventSource`:
 | GET | `/api/runtime/options` | none | Bootstrap config bundle for the UI. `200 {ok:true, app, profile, language, lexicon, defaults, queue, projects, routing, networks, mail, brains[], brainEndpoints[], mounts[]}`. |
 | POST | `/api/queue/control` | unlocked admin | Pause/resume dispatch. Body `{paused: boolean}`. `200 {ok:true, queue, message}` / `500`. |
 
-## 5. Intake & agent turns — `server/intake-routing-domain.js`
+## 5. Intake & agent turns — `plugins/nova-runtime/lib/server/intake-routing-domain.js`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/api/tasks/triage` | unlocked admin + rate limited | Runs intake analysis and decides direct-reply vs. task plan, **without** enqueuing. Body: `message` (required), `sessionId`, `intakeBrainId`, `internetEnabled`, `forceToolUse`, `sourceIdentity`, `metadata`. `200 {ok:true, triage:{mode, brainId, replyText, plannedTasks, ...}}`; `400` if `message` missing; `500` on error. |
 | POST | `/api/agent/run` | unlocked admin + rate limited | Full conversational turn: intake → native reply or enqueue → agent-style response. Body: `message` (required), `sessionId`, `brainId`, `preset`, `internetEnabled`, `forceToolUse`, `requireWorkerPreflight`, `attachments[]`, `sourceIdentity`, `metadata`. `200 {ok:true, code:0, preset, brain, parsed:{status, result:{payloads[], meta}}, stdout, tasks?, rewrite, effectiveMessage}`; `400 {error:"message is required"}` (no `ok` field); `500 {ok:false, error}`. |
 
-## 6. Task queue — `server/queue-engine-domain.js`
+## 6. Task queue — `plugins/nova-runtime/lib/server/queue-engine-domain.js`
 
 Mutating routes (`enqueue`, `dispatch-next`, `remove`, `abort`, `answer`,
 `reshape-issues/reset`) require the unlocked-admin gate; everything else in
@@ -116,7 +118,7 @@ this table is unauthenticated.
 | POST | `/api/tasks/dead/requeue` | Requeue a dead-letter task. |
 | POST | `/api/tasks/answer` | Answer a task waiting on user input. Body `{taskId, answer, sessionId}`. |
 
-## 7. Worker execution, inspection & output — `server/worker-execution-domain.js`
+## 7. Worker execution, inspection & output — `plugins/nova-runtime/lib/server/worker-execution-domain.js`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -131,7 +133,7 @@ this table is unauthenticated.
 | GET | `/api/regressions/latest` | none | Latest regression run results. |
 | POST | `/api/regressions/run` | unlocked admin | Body `{suiteId}`. Runs a regression suite. |
 
-## 8. Config — `server/observer-config-domain.js`
+## 8. Config — `plugins/nova-runtime/lib/server/observer-config-domain.js`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -143,7 +145,7 @@ this table is unauthenticated.
 | POST | `/api/secrets` | **none** | Body `{handle, value}` — sets a secret (keytar/OS-keychain backed). |
 | DELETE | `/api/secrets` | **none** | `{handle}` from body or query. |
 
-## 9. Cron / scheduled jobs — `server/cron-domain.js`
+## 9. Cron / scheduled jobs — `plugins/nova-runtime/lib/server/cron-domain.js`
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -155,7 +157,7 @@ this table is unauthenticated.
 
 None of these routes are auth-gated.
 
-## 10. Admin / security — `server/observer-admin-security.js`
+## 10. Admin / security — `vendor/genesis-runtime/lib/admin-security.js`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -163,7 +165,7 @@ None of these routes are auth-gated.
 | GET | `/api/security/session` | none | Lock/unlock status. |
 | POST | `/api/security/unlock` | none | Body `{sourceIdentity:{kind:"voice", trustLevel:"trusted"}}`. |
 | POST | `/api/security/relock` | none | Force session relock. |
-| POST | `/api/security/server-unlock` | loopback only + `x-observer-server-unlock` header or `{token}` body matching `OBSERVER_SERVER_UNLOCK_TOKEN` | Mints a 5-minute recovery-unlock ticket. |
+| POST | `/api/security/server-unlock` | loopback only + `x-genesis-server-unlock` header or `{token}` body matching `GENESIS_SERVER_UNLOCK_TOKEN` | Mints a 5-minute recovery-unlock ticket. |
 | POST | `/api/security/claim-server-unlock` | admin token | Consumes the recovery ticket. |
 
 ## 11. Profile — inline in `server.js`
@@ -174,7 +176,7 @@ None of these routes are auth-gated.
 | GET | `/api/profile/options` | none | Available profiles. |
 | POST | `/api/profile/select` | unlocked admin | Body `{profileId, restart?}`. May schedule a self-restart (`SIGTERM`) under PM2. |
 
-## 12. IoT / Home Assistant — `server/observer-iot-routes.js`
+## 12. IoT / Home Assistant — `plugins/nova-runtime/lib/server/observer-iot-routes.js`
 
 No inline auth found on these routes.
 
@@ -186,7 +188,7 @@ No inline auth found on these routes.
 | DELETE | `/api/iot/instances/:instanceId` | Remove an instance. |
 | POST | `/api/iot/instances/:instanceId/test` | Test connectivity for an instance. |
 
-## 13. Agent skills — `server/observer-agent-skill-routes.js`
+## 13. Agent skills — `plugins/nova-runtime/lib/server/observer-agent-skill-routes.js`
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -195,7 +197,7 @@ No inline auth found on these routes.
 | GET | `/api/agent-skills/:id` | Skill detail. |
 | POST | `/api/agent-skills/:id/run` | Body `{input, brainId}` — run a skill. |
 
-## 14. Plugin system — `server/plugin-system.js` and built-in plugins
+## 14. Plugin system — `vendor/genesis-runtime/lib/plugin-system.js` and built-in plugins
 
 All routes under `/api/plugins/*` require the unlocked-admin gate (global
 middleware) except `GET /api/plugins/list`, which needs only the admin
@@ -239,20 +241,18 @@ admin headers.
 | `QDRANT_URL` | `http://127.0.0.1:6333` | Vector store for retrieval |
 | `QDRANT_COLLECTION` | `observer_chunks` | Qdrant collection name |
 | `OBSERVER_PROFILE` | unset | Force a specific profile (overrides UI selection) |
-| `OBSERVER_SERVER_UNLOCK_TOKEN` | random | Pre-shared recovery-unlock secret |
-| `OBSERVER_UI_LOCK_INACTIVITY_MS` | `1800000` (30m) | Voice-lock session timeout |
-| `OBSERVER_INTAKE_RATE_LIMIT_WINDOW_MS` | `60000` | Rate-limit window for intake POSTs |
-| `OBSERVER_INTAKE_RATE_LIMIT_MAX` | `40` | Max intake POSTs per window |
-| `OBSERVER_DISABLE_PLUGINS` | unset | `1` disables plugin loading |
-| `OBSERVER_PLUGIN_DIR` | unset | Extra plugin search dirs (`;`-delimited on Windows) |
-| `OBSERVER_EXTERNAL_PLUGIN_IMPORT_MODE` | `allowlist` | `allowlist` or `permissive` |
-| `OBSERVER_PLUGIN_HOOK_TIMEOUT_MS` | `12000` | Plugin hook execution timeout |
+| `GENESIS_SERVER_UNLOCK_TOKEN` | random | Pre-shared recovery-unlock secret |
+| `GENESIS_UI_LOCK_INACTIVITY_MS` | `1800000` (30m) | Voice-lock session timeout |
+| `GENESIS_RATE_LIMIT_WINDOW_MS` | `60000` | Rate-limit window for intake POSTs |
+| `GENESIS_RATE_LIMIT_MAX` | `40` | Max intake POSTs per window |
+| `GENESIS_DISABLE_PLUGINS` | unset | `1` disables plugin loading |
+| `GENESIS_EXTERNAL_PLUGIN_IMPORT_MODE` | `permissive` | `allowlist` or `permissive` |
+| `GENESIS_PLUGIN_HOOK_TIMEOUT_MS` | `12000` | Plugin hook execution timeout |
 | `OPEN_WEATHER_API_KEY` / `WEATHER_LOCATION` | unset | Weather summary feature |
 | `OPENAI_API_KEY` | unset | Optional external model provider |
 | `LOG_LEVEL` | pino default | Logging verbosity |
-| `OBSERVER_BASE_URL` | — | Used only by the `run-regressions.js` CLI helper |
 
 See [INSTALLATION.md](INSTALLATION.md) for the authoritative install-time
 env var table. Non-secret runtime config lives in
-`nova-observer/observer.config.json`; secrets go through the OS keychain
+`runtime-data/nova/observer.config.json`; secrets go through the OS keychain
 (`keytar`) via the `/api/secrets` routes in §8.

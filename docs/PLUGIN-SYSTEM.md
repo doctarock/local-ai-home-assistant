@@ -40,9 +40,9 @@ If plugin loading fails, Observer falls back to a no-op plugin manager and conti
 
 ## 3. No-Plugin Mode and Safety Fallbacks
 
-Observer supports full operation without plugins.
+The host can start without plugins, but Nova's own engine is a plugin, so Nova itself needs `plugins/nova-*`.
 
-- Set `OBSERVER_DISABLE_PLUGINS=1` to disable loading
+- Set `GENESIS_DISABLE_PLUGINS=1` to disable loading
 - Failed plugin runtime initialization falls back to no-op manager
 - `GET /api/plugins/list` still returns a stable shape
 - If a previously known plugin file disappears, Observer auto-disables that plugin in persisted state
@@ -59,28 +59,16 @@ Expected no-plugin list payload includes:
 
 ## 4. Discovery and Loading
 
-### 4.1 Built-in plugin files
+### 4.1 Nova's own plugins
 
-Built-ins are loaded first from `server/plugins/*-plugin.js`.
-
-Current built-ins:
-
-- `security-plugin.js`
-- `task-lifecycle-plugin.js`
-- `session-memory-plugin.js`
+Nova's engine lives in `plugins/nova-runtime`, `plugins/nova-autonomy` and `plugins/nova-identity`. They are discovered like any other plugin.
 
 ### 4.2 Auto-discovered plugin files
 
 Observer then discovers additional plugin modules from:
 
-1. `server/plugins`
-2. `.derpy-observer-runtime/plugins-runtime/modules`
-3. each directory in `OBSERVER_PLUGIN_DIR`
-
-`OBSERVER_PLUGIN_DIR` path delimiter:
-
-- Windows: `;`
-- Linux/macOS: `:`
+1. `plugins`
+2. `runtime-data/plugins/modules`
 
 Discovery is recursive and matches:
 
@@ -95,7 +83,7 @@ Plugins can live in folders with multiple files.
 Recommended layout:
 
 ```text
-server/plugins/<plugin-id>/
+plugins/<plugin-id>/
   <plugin-id>-plugin.js
   lib/
   public/
@@ -115,7 +103,7 @@ Supported upload formats:
 
 Upload behavior:
 
-- packages are installed into `.derpy-observer-runtime/plugins-runtime/modules/<plugin-id>/`
+- packages are installed into `runtime-data/plugins/modules/<plugin-id>/`
 - uploaded plugins are treated as runtime modules, not built-in plugins
 - uploaded plugins are written disabled by default
 - Observer must be restarted before the uploaded module is discovered
@@ -255,7 +243,7 @@ Notes:
 - Hook handlers can return a modified payload. Returned value becomes next handler input.
 - Returning `undefined` keeps payload unchanged.
 - Hook failures are isolated: one plugin hook failing does not abort the hook pipeline.
-- Hook execution timeout defaults to `12000ms` and is configurable by `OBSERVER_PLUGIN_HOOK_TIMEOUT_MS`.
+- Hook execution timeout defaults to `12000ms` and is configurable by `GENESIS_PLUGIN_HOOK_TIMEOUT_MS`.
 
 ## 8. Data Persistence Model
 
@@ -263,7 +251,7 @@ Plugin data is persisted under the main runtime tree and survives enable/disable
 
 Base path:
 
-- `.derpy-observer-runtime/plugins-runtime/data/<plugin-id>/`
+- `runtime-data/plugins/data/<plugin-id>/`
 
 Guidelines:
 

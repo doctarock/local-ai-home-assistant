@@ -1,0 +1,29 @@
+{
+  "id": "default",
+  "name": "Nova",
+  "description": "Nova, a home/personal AI operator: queue-first task execution, multi-brain routing, sandboxed tools, memory, retrieval, voice and avatar, home automation.",
+  "enabledPlugins": [
+    "nova-runtime",
+    "nova-autonomy",
+    "nova-identity",
+    "secrets",
+    "model-provider",
+    "sandbox",
+    "workspace",
+    "memory",
+    "retrieval"
+  ],
+  "disabledPlugins": [
+    "agent-runtime"
+  ],
+  "defaultProvider": "",
+  "systemPromptAddons": [],
+  "ui": {
+    "title": "Nova",
+    "hiddenTabs": [],
+    "defaultTab": "queue"
+  },
+  "runtime": {
+    "allowGeneralAssistant": true
+  }
+}

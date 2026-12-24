@@ -5,39 +5,29 @@ Desktop.ini
 .idea/
 .vscode/
 
-# Logs
+node_modules/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
 # Environment files
 .env
 .env.*
 !.env.example
 
-# Dependencies
-node_modules/
-nova-observer/node_modules/
+# Nova's config, state, input and output: private to each install
+runtime-data/
 
-# Observer runtime/output
-observer-output/
-nova-observer/.derpy-observer-runtime/
-nova-observer/.observer-runtime/
-nova-observer/.agent-workspaces/
-derpy-observer-task-queue/
-**/derpy-observer-task-queue/
-
-# Local plugin vendor binaries/models
-nova-observer/server/plugins/multilingual-voice/vendor/whisper/
-nova-observer/server/plugins/multilingual-voice/vendor/ffmpeg/
-nova-observer/server/plugins/multilingual-voice/vendor/models/
-!nova-observer/server/plugins/multilingual-voice/vendor/README.md
-
-# Temp files
-.tmp-live-*.json
-.tmp-live-*.md
-.tmp-task-*.json
-.tmp-cron-jobs*.json
-nova-observer/.tmp-run-*.log
+# Plugins installed from a catalog by `npm run plugins:sync`, except the default ones shipped here
+plugins/_catalog/*
+!plugins/_catalog/genesis-plugins/
+plugins/_catalog/genesis-plugins/*
+!plugins/_catalog/genesis-plugins/memory-plugin.js
+!plugins/_catalog/genesis-plugins/model-provider-plugin.js
+!plugins/_catalog/genesis-plugins/retrieval-plugin.js
+!plugins/_catalog/genesis-plugins/sandbox-output-compression.js
+!plugins/_catalog/genesis-plugins/sandbox-plugin.js
+!plugins/_catalog/genesis-plugins/secrets-plugin.js
+!plugins/_catalog/genesis-plugins/workspace-container-files.js
+!plugins/_catalog/genesis-plugins/workspace-plugin.js
+!plugins/_catalog/genesis-plugins/workspace-projects.js
+!plugins/_catalog/genesis-plugins/workspace-transactions.js
+plugins/.runtime/

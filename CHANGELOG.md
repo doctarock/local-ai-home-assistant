@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-24 2.0.0-alpha.0
+
+Nova is being refreshed after all. This release rebuilds it on the Genesis runtime.
+
+### Changed
+- Nova now runs as a Genesis application. The app moved from `nova-observer/` to the repository root.
+- Nova's engine is now three plugins: `nova-runtime`, `nova-autonomy` and `nova-identity`.
+- Sandbox, workspace, memory, retrieval, secrets and model-provider features now come from Genesis plugins, included in `plugins/_catalog/`.
+- Settings and data live in `runtime-data/`. The settings file is created on first start, so no example config is included.
+- Several `OBSERVER_*` environment variables are now `GENESIS_*`. See the installation guide.
+- Node.js 20 or newer is required.
+
+### Removed
+- Mail, calendar, finance, Home Assistant and similar features now need separate plugins, which aren't included here.
+- Old gateway notes (`readme.txt`, `readme-installer.txt`) and the 1.x installer.
+
+### Upgrading
+- There is no migration from 1.x. Install Nova 2 in a new folder. Version 1.6 remains at commit `7420ce6`.
+
 ## 2026-07-17 1.6.0
 
 ### Added

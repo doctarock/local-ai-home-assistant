@@ -1,500 +1,121 @@
 ![Preview](https://repository-images.githubusercontent.com/1188661951/fd2bd3dd-5d6e-489e-9259-59c827988f06)
 
-This will be the last Nova interface release, please feel free to contribute, fork, make it your own. Nova plugins will continue to be added. I will be moving on to Omega, which will be able to use the Nova plugin system, but in the form of a streamlined desktop application, rather than a web interface, and focused on 20B+ models, as opposed to 4B+. I also plan to release a ligher weight Nova core, with most of the inbuilt conveniences carved out, meant purely as a plugin framework, so stay tuned and check out my [AI suite](https://github.com/Pixel-Forge-AU/Hilbert-Unofficial-Suite/tree/main/ai-suite).
+# Nova
 
-NOVA HAS BEEN SUPERCEDED: [Try our next generation agent](https://github.com/doctarock/Speck)
+Nova is a self-hosted AI assistant and operator that runs on your own machine with local models. It has a web control panel, a task queue, sandboxed tools, voice and a 3D avatar.
+
+## Nova is back
+
+I said 1.6 would be the last Nova interface release. In the end, I've decided to refresh Nova instead.
+
+Nova 2 keeps the interface, avatar, voice and queue-first way of working, and rebuilds what's underneath on [Genesis](https://github.com/Genesis-Runtime/genesis-runtime), the plugin runtime that was originally extracted from Nova. Nova's own engine is now a set of plugins too.
+
+**This is an alpha.** Please read [What's in this release](#whats-in-this-release) before installing.
+
+- **Looking for 1.6?** It's still here, at [commit 7420ce6](https://github.com/doctarock/local-ai-home-assistant/tree/7420ce6).
+- **Upgrading?** Nova 2 is a fresh start. It doesn't import 1.x settings, tasks or data, so install it in a new folder.
+
+## What's in this release
+
+This repository contains Nova's host, web interface and engine, plus the default Genesis plugins it relies on:
+
+| Plugin | What it adds |
+|---|---|
+| `sandbox` | Runs tools in a locked-down Docker container. Chat and tasks need it. |
+| `workspace` | File and project tools |
+| `memory` | Lessons and notes Nova keeps between tasks |
+| `retrieval` | Document indexing and search, using Qdrant. You choose the embedding model. |
+| `secrets` | Passwords and tokens, stored in your system's keychain |
+| `model-provider` | Connections to Ollama and other model providers |
+
+Mail, calendar, finance, Home Assistant and similar features need extra plugins, which aren't included here.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 20 or newer, [Docker](https://www.docker.com) and [Ollama](https://ollama.com), all running.
+
+```bash
+git clone https://github.com/doctarock/local-ai-home-assistant.git
+cd local-ai-home-assistant
+npm install
+
+docker build -t nova-safe .     # the tool sandbox
+docker compose up -d qdrant     # document search
+
+ollama pull qwen2.5:1.5b        # conversation
+ollama pull qwen3.5:9b          # tasks
+
+npm start
+```
+
+Then open <http://127.0.0.1:3220>. Nova writes its default settings on first start.
+
+For document search, voice and other models, see the [installation guide](docs/INSTALLATION.md).
+
+## What Nova does
+
+- **Queue-first tasks:** requests become tasks you can follow, pause, answer or stop.
+- **Several models at once:** a small model handles conversation while larger ones do the work, on one machine or across your network.
+- **Sandboxed tools:** tools run in a locked-down Docker container, not on your computer directly.
+- **Memory and document search:** Nova remembers lessons from past tasks and searches your files.
+- **Voice:** say "Nova" to start and "thank you" to finish.
+- **A 3D avatar** that reacts to the conversation.
+- **Plugins** that add tools, tabs, hooks and scheduled jobs.
+
+## Security
+
+- **Run Nova on a trusted local machine or network only.** The interface isn't suitable for the open internet. It listens on `127.0.0.1` by default.
+- **Don't rely on voice recognition as security.** Its accuracy is limited.
+- **Email trust has no spoofing protection**, so be careful about which senders you trust.
+- **Keep the Docker sandbox in place.** It is the main barrier between the models and your computer.
+- Passwords and tokens belong in the **Secrets** tab, which uses your operating system's keychain. Your settings and data stay in `runtime-data/`, which Git ignores.
 
 ## Documentation
 
 - [Installation](docs/INSTALLATION.md)
-- [Plugin System Developer Guide](docs/PLUGIN-SYSTEM.md)
-- [API Reference](docs/API.md)
+- [Plugin developer guide](docs/PLUGIN-SYSTEM.md)
+- [Standard Genesis hooks](vendor/genesis-runtime/docs/hooks.md)
+- [API reference](docs/API.md)
 - [Changelog](CHANGELOG.md)
 
-
-## Plugins
-
-- https://github.com/doctarock/Sprite-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Multilingual-Recognition-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Governance-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Code-Review-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Auto-plan-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Browser-Plugin-for-Home-Assistant-playwright-
-- https://github.com/doctarock/Philosophy-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Wordpress-Bridge-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Finance-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Mail-Plugin-for-Home-Assistant
-- https://github.com/doctarock/Calendar-Plugin-For-Home-Assistant
-- https://github.com/doctarock/Project-Plugin-for-Home-Assistant
-
-## Support
-
-- Buy me a coffee https://buymeacoffee.com/pixelforgestudio
----
-
-Nova is a host-side AI orchestration application that combines:
-- A web control panel
-- Multi-brain LLM routing and execution across local and LAN endpoints
-- A persistent queue-first task system
-- Secure sandboxed tool execution in Docker
-- Retrieval and document intelligence (Qdrant-backed)
-- A plugin system for extending capabilities
-- Home Assistant / IoT integration with secure instance management and device control tools
-- Voice interface with trust-based command gating
-
-It is designed to run continuously as an autonomous or semi-autonomous operator while still allowing direct user supervision.
-
-## 2. Core User-Facing Features
-
-### 2.1 Main UI and Control Surface
-
-The web UI includes dedicated tabs for:
-- `Nova` — identity, voice preferences, questions, trust records
-- `Queue` — queued/in-progress/done/failed tasks, repairs, issues, schedules, history
-- `Brains` — model status, endpoints, base brains, specialists, routing config
-- `Secrets` — keychain handles for retrieval, mail, IoT, and custom secrets
-- `Capabilities` — tool catalog, installed skills, capability request tracking
-- `Plugins` — installed plugins, interfaces, operations
-- `System` — gateway health, intake state, SSE logs, regression test runner
-
-### 2.2 Conversational Intake and Routing
-
-The system supports:
-- Direct run (`/api/agent/run`)
-- Triage-first route selection (`/api/tasks/triage`)
-- Queue handoff for deeper worker execution
-- Observer-native immediate responses for common requests (time/date/status-style prompts)
-- Prompt rewrite assistance using idle helper brains
-- Optional worker preflight for ambiguity checks and clarification
-- Multi-specialist routing across local and remote Ollama endpoints
-- Secure IoT / Home Assistant instance registration and worker tools for device discovery, state readout, and service calls
-
-### 2.3 Queue and Task Lifecycle
-
-Queue functionality includes:
-- Enqueueing, dispatching, removing, aborting, and answering tasks
-- Task event stream and per-task history retrieval
-- Waiting-for-user task handling and resume flow
-- Deduplication of recently queued tasks
-- Repair/follow-up monitor views
-- Reshape issue tracking and reset workflow
-- Queue pause/resume controls
-
-### 2.4 Voice Interface and Trust
-
-Voice functionality includes:
-- Browser speech synthesis and recognition integration
-- Passive listening toggle flow
-- Voice fingerprint capture and matching
-- Threshold-based trust profile matching
-- Command allow/block decisions using configured minimum voice trust level
-- Persisted trust records that unify email and voice identity concepts
-- Voice invitation flow for waiting tasks with yes/acknowledge acceptance and question time support
-
-### 2.5 3D Avatar and Visual Stage
-
-Avatar system includes:
-- Three.js rendering with GLTF model support
-- Emotion-to-animation mapping and talking clip rotation
-- Stylization presets/effects (post-processing pipeline)
-- Configurable room textures/backgrounds
-- Configurable prop slots and model placement
-- Scene addon extension points for custom visual effects and runtime integrations
-
-## 3. Automation and Background Intelligence
-
-### 3.1 Internal Periodic Jobs
-
-The system maintains internal queue-backed recurring jobs for:
-- Opportunity scanning
-- Prompt memory question maintenance
-- Mail-watch sweeps
-- Recreation/free-time cycles
-
-### 3.2 Opportunity and Maintenance Systems
-
-Background logic includes:
-- Idle-time workspace opportunity generation
-- Helper-scout work-package generation
-- Queue maintenance snapshots and reshape follow-up planning
-- Automatic skip/backoff behavior based on activity, backlog, and lane capacity
-
-### 3.3 Recreation Cycle
-
-The recreation subsystem:
-- Queues non-deliverable free-time reflection tasks
-- Encourages self-directed browsing/thinking/writing
-- Validates that personal-note output is actually persisted
-
-## 4. Retrieval and Document Intelligence
-
-Retrieval domain capabilities:
-- Qdrant collection lifecycle and health usage
-- Workspace document scanning and normalization
-- Content chunking with overlap controls
-- Embedding-based indexing and query
-- Filtered search (workspace/root/document/source)
-- Document overview/search summaries surfaced through observer-native tooling
-
-## 5. Tooling, Skills, and Approvals
-
-### 5.1 Tool Catalog and Governance
-
-Tool governance includes:
-- Unified catalog across intake and worker scopes
-- Risk classification (`normal`, `medium`, `high`, `approval`)
-- Per-tool autonomous approval flags
-- Persistent tool registry state
-
-### 5.2 Capability Request Tracking
-
-The system records unmet capability demand:
-- Missing tool requests
-- Skill installation requests
-- Aggregation and status tracking for open/resolved requests
-
-### 5.3 Skill Library Integration
-
-Skill features include:
-- Search and inspect via clawhub inside sandbox context
-- Install into sandbox workspace
-- Approved-skill gating before operational usage
-- Installed skill inventory and metadata
-
-## 6. Plugin System
-
-Plugins extend the observer at runtime without modifying core code:
-- Dynamic plugin loading from the plugins directory
-- Interface and operation registration
-- Plugin inventory visible in the Plugins UI tab
-- Runtime hook and lifecycle events for queue and worker execution telemetry
-- Backward-compatible plugin tab mounting via the `observer-compat` browser host, supporting both native and legacy tab APIs
-- See [Plugin System Developer Guide](docs/PLUGIN-SYSTEM.md) for authoring details
-
-## 7. Semantic Compression
-
-Tool loop and shell output compression reduces context bloat during long task execution:
-- Automatic summarization of large tool outputs
-- Shell hook compression for verbose command output
-- Configurable compression thresholds
-- See [Compression Quick Reference](docs/COMPRESSION_QUICK_REFERENCE.md) for details
-
-## 8. Security and Isolation Model
-
-### 8.1 Sandbox Model
-
-Tool execution is isolated in a Docker container with:
-- Read-only root filesystem
-- Dropped Linux capabilities (`--cap-drop ALL`)
-- `no-new-privileges`
-- PID/memory/CPU limits
-- Dedicated writable mounts only for allowed input/output/state paths
-
-### 8.2 Secrets Management
-
-Secrets are managed via OS keychain (`keytar`) with handles for:
-- Mail agent passwords
-- Retrieval/Qdrant API key
-- IoT/Home Assistant long-lived access tokens
-- Custom handles
-
-### 8.3 Trust Controls
-
-Trust system supports:
-- Source trust levels (`unknown`, `known`, `trusted`)
-- Email command minimum trust policy
-- Voice command minimum trust policy
-- Unified trust records with optional voice signature thresholds
-
-## 9. API Surface Summary (Grouped)
-
-See [docs/API.md](docs/API.md) for the full endpoint-by-endpoint reference (methods, auth, request/response shapes).
-
-Primary route groups:
-- Runtime: `/api/runtime/*`, `/events/*`
-- Intake/run: `/api/agent/run`, `/api/tasks/triage`, `/api/prompts/review`
-- Queue/tasks: `/api/tasks/*`, `/api/queue/control`
-- Cron/jobs: `/api/cron/*`
-- Config/control: `/api/app/config`, `/api/brains/config`, `/api/tools/config`, `/api/secrets/*`
-- Inspection/output: `/api/inspect/*`, `/api/output/*`
-- Regressions: `/api/regressions/*`
-
-## 10. Testing and Quality Features
-
-Regression support includes:
-- Built-in suite definitions for intake, planner, worker, and related flows
-- UI-triggered regression execution from the System tab
-- Latest persisted report retrieval
-- Generated command-line helper for external run parity (`run-regressions.js`)
-
-## 11. Runtime Dependencies and Deployment Shape
-
-Expected runtime stack:
-- Host Node.js observer process (`node server.js`)
-- Ollama endpoint(s) for model execution
-- Docker sandbox container for tool execution
-- Qdrant for retrieval/search storage
-
-## 12. Feature Positioning Snapshot
-
-In practical terms, this application is:
-- A local AI operations console
-- A queue-first autonomous worker coordinator
-- A safety-conscious sandboxed tool runtime
-- A multi-brain routing layer across local and LAN Ollama endpoints
-
-# Handoff
-
-This repo runs as a host-side Node observer with a Docker sandbox for LLM-controlled tools, plus Ollama for model execution. There is no gateway container.
-
-Special note on security: the environment described is inherently secure, however, the interface is not currently suitable for open web-facing use.
-
-The accuracy on the voice security is dubious. There is no spoofing protection on email trust. Use these features carefully and run this on a local environment.
-
-Trust settings are under the Nova tab.
-
-## Current Setup
-
-- Repo root: `<your-repo-path>`
-- Observer app: `nova-observer/`
-- Observer URL: `http://127.0.0.1:3220/`
-- Observer server entry: `nova-observer/server.js`
-- Observer config: `nova-observer/observer.config.json`
-- Observer runtime root: `nova-observer/.derpy-observer-runtime`
-- User-facing output folder: `<your-repo-path>/observer-output`
-
-## Runtime Shape
-
-The observer process runs directly on the host:
-
-- launch command: `node server.js`
-- working directory: `nova-observer/`
-- it owns:
-  - the web UI
-  - the scheduler
-  - the queue
-  - mail polling/sending
-  - document indexing
-  - task orchestration
-
-The LLM does not get host shell access directly. Tool execution is isolated in Docker.
-
-## Docker Sandbox
-
-The LLM tool sandbox is the important security boundary.
-
-- container name: `derpy-observer-sandbox`
-- image name: `nova-safe`
-- named volume: `derpy-observer-sandbox-state`
-- container home: `/home/nova`
-- internal working workspace: `/home/nova/.observer-sandbox/workspace`
-- host output export mount: `/home/nova/observer-output`
-
-The observer creates this container automatically on startup if needed.
-
-### Tool install requirements
-
-When adding or restoring a built-in tool for Nova, treat it as a runtime feature, not just a code change.
-
-Required checks:
-
-- if the tool shells out to a system command, that command must exist inside the `nova-safe` image, not just on the host
-- if the tool depends on a language runtime, library, or binary, install that dependency in `Dockerfile`
-- keep the tool name in code, prompts, and diagnostics aligned with the real callable name
-- make sure the tool is present in the observer tool catalog so the worker prompt and approval state can expose it
-- rebuild `nova-safe` after changing runtime dependencies
-- replace or recreate `derpy-observer-sandbox` so the live observer stops using the old image
-- verify the dependency inside the running sandbox with `docker exec derpy-observer-sandbox sh -lc "command -v <tool>"`
-- verify the tool path end-to-end with one real sandboxed call before trusting overnight autonomy
-
-Recent example:
-
-- `unzip` existed in `server.js`, but the sandbox image did not contain `/usr/bin/unzip`
-- result: Nova could see unzip-related work in project input, but runtime execution failed or drifted into bogus capability/missing-tool conclusions
-- fix: install `zip` and `unzip` in `Dockerfile`, rebuild `nova-safe`, and let the observer recreate `derpy-observer-sandbox`
-
-### Sandbox flags
-
-The container is started with:
-
-- `--read-only`
-- `--cap-drop ALL`
-- `--security-opt no-new-privileges`
-- `--pids-limit 200`
-- `--memory 2g`
-- `--cpus 2.0`
-- `--tmpfs /tmp`
-
-Current caveat:
-
-- the sandbox is expected to run as the non-root `nova` user
-- on startup, the observer may launch a short host-managed bootstrap container as root only to repair ownership inside the named state volume, then it starts the actual AI sandbox as `nova`
-- the AI-controlled sandbox still remains constrained by the read-only filesystem, dropped capabilities, no-new-privileges, tmpfs `/tmp`, and restricted mounts
-
-### Sandbox mounts
-
-The live sandbox is allowed to access exactly three locations:
-
-- writable input share:
-  - `<your-repo-path>/observer-input` -> `/home/nova/observer-input`
-- writable sandbox workspace:
-  - Docker named volume `derpy-observer-sandbox-state` -> `/home/nova/.observer-sandbox/workspace`
-- writable output share:
-  - `<your-repo-path>/observer-output` -> `/home/nova/observer-output`
-
-No other host bind mounts are allowed into the Nova runtime sandbox.
-
-Persistent internal sandbox state lives in the named Docker volume, not in the host repo.
-
-### Security model
-
-This is the intended design:
-
-- Nova can read and write only within `observer-input`, the sandbox workspace, and `observer-output`
-- Nova should not have arbitrary host filesystem write access
-- Nova should not have host shell access
-
-This is why the sandbox exists at all. Do not break the observer back out into direct host file/shell tooling.
-
-## Docker and Ollama Containers
-
-Containers that should normally exist:
-
-- `derpy-observer-sandbox` (created dynamically by the observer on startup)
-- `nova-qdrant` (via docker-compose)
-- Ollama (managed separately)
-
-## Models and Brains
-
-Enabled brains in `nova-observer/observer.config.json`:
-
-**Built-in (local):**
-- `intake` — Gemma 4 E4B, local Ollama, conversation and direct replies
-- `worker` — Gemma 4 26B, local Ollama, queued tool-using work
-- `helper` — Gemma 3 1B (disabled by default), speculative sidecar
-
-**Remote specialists:**
-- `remote_cpu` — Qwen 3.5 4B, LAN CPU planner for triage and routing
-- `creative_worker` — Hermes 3, LAN GPU, creative and ideation tasks
-- `code_worker` — Qwen 2.5 Coder 7B, LAN GPU, code tasks
-- `vision_worker` — MiniCPM-V, LAN GPU, vision/image tasks
-- `retrieval_worker` — MXBAI Embed Large, LAN GPU, embedding and retrieval
-- `lappy_gpu_big` — Qwen 3.5 9B, laptop GPU, general tool-capable work
-- `lan_73_p4` — Qwen 3.5 9B, LAN P4 endpoint, general tool-capable work
-- `lap_planner` — FunctionGemma, laptop CPU, routing
-
-## Mail
-
-Mail polling is configured in `nova-observer/observer.config.json` and handled by the observer process.
-
-- IMAP host: `mail.example.com`
-- SMTP host: `mail.example.com`
-- active mailbox: `nova@example.com`
-
-The observer supports:
-
-- inbox polling
-- sending mail
-- archive/trash moves
-- native spam/phishing heuristics
-- recurring mail-watch jobs
-
-## Queue and Scheduler
-
-The queue is local to this observer and stored under:
-
-- `nova-observer/.derpy-observer-runtime/derpy-observer-task-queue`
-
-Task folders:
-
-- `inbox`
-- `in_progress`
-- `done`
-- `closed`
-
-There is no external cron service. Periodic work is implemented as self-perpetuating queued tasks.
-
-Examples of internal recurring jobs:
-
-- idle opportunity scan
-- cleanup sweep
-- mail watch
-
-## Prompt and Memory Files
-
-Editable prompt/memory files on the host:
-
-- `nova-observer/.agent-workspaces/nova/prompt-files/AGENTS.md`
-- `nova-observer/.agent-workspaces/nova/prompt-files/TOOLS.md`
-- `nova-observer/.agent-workspaces/nova/prompt-files/SOUL.md`
-- `nova-observer/.agent-workspaces/nova/prompt-files/USER.md`
-- `nova-observer/.agent-workspaces/nova/prompt-files/MEMORY.md`
-- `nova-observer/.agent-workspaces/nova/prompt-files/PERSONAL.md`
-- `nova-observer/.agent-workspaces/nova/memory/...`
-
-These are copied into the sandbox workspace as seed content.
-
-## Important Paths
-
-Host side:
-
-- repo root: `<your-repo-path>`
-- observer app: `<your-repo-path>/nova-observer`
-- output folder: `<your-repo-path>/observer-output`
-- runtime state: `<your-repo-path>/nova-observer/.derpy-observer-runtime`
-
-Sandbox side:
-
-- workspace: `/home/nova/.observer-sandbox/workspace`
-- input: `/home/nova/observer-input`
-- output: `/home/nova/observer-output`
-
-## Recommended Bring-Up
-
-```powershell
-docker version
-docker info
-wsl --status
-```
-
-Build the sandbox image from the repo root:
-
-```powershell
-docker build -t nova-safe .
-```
-
-Then start Qdrant and the observer:
-
-```powershell
-cd <your-repo-path>
-docker compose up -d qdrant
-
-$env:QDRANT_URL="http://127.0.0.1:6333"
-cd <your-repo-path>\nova-observer
-node server.js
-```
-
-Then verify:
-
-- `http://127.0.0.1:3220/api/runtime/status`
-- `http://127.0.0.1:3220/api/runtime/options`
-- sandbox container exists
-- Ollama is reachable
-- Qdrant is reachable at `http://127.0.0.1:6333/collections`
-
-## What Must Be Updated
-
-- host paths in `nova-observer/observer.config.json`
-- mail credentials via the Secrets tab (stored in OS keychain via keytar)
-- Ollama endpoint URLs if your LAN IPs differ from the defaults in config
-
-## What To Preserve
-
-- observer UI
-- Nova avatar and voice flow
-- queue-driven work model
-- Docker sandbox isolation
-- host-backed `observer-output`
-- host-backed `observer-input`
-- prompt and memory scaffolding
-- local mail handling
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `server.js` | The host: web server, admin security and plugin manager |
+| `public/` | Web interface and avatar |
+| `plugins/nova-runtime/` | Nova's engine: queue, intake, workers and tools |
+| `plugins/nova-autonomy/` | Periodic background jobs |
+| `plugins/nova-identity/` | Nova's persona and trust rules |
+| `plugins/_catalog/` | The default Genesis plugins |
+| `profiles/default.json` | The list of enabled plugins |
+| `vendor/genesis-runtime/` | The bundled Genesis runtime |
+| `runtime-data/` | Your settings and data, created on first start |
+
+## Plugins for Nova 1.x
+
+These were written for 1.x and haven't been tested with Nova 2 as published:
+
+- [Sprite](https://github.com/doctarock/Sprite-Plugin-for-Home-Assistant)
+- [Multilingual Recognition](https://github.com/doctarock/Multilingual-Recognition-Plugin-for-Home-Assistant)
+- [Governance](https://github.com/doctarock/Governance-Plugin-for-Home-Assistant)
+- [Code Review](https://github.com/doctarock/Code-Review-Plugin-for-Home-Assistant)
+- [Auto-plan](https://github.com/doctarock/Auto-plan-Plugin-for-Home-Assistant)
+- [Browser (Playwright)](https://github.com/doctarock/Browser-Plugin-for-Home-Assistant-playwright-)
+- [Philosophy](https://github.com/doctarock/Philosophy-Plugin-for-Home-Assistant)
+- [WordPress Bridge](https://github.com/doctarock/Wordpress-Bridge-Plugin-for-Home-Assistant)
+- [Finance](https://github.com/doctarock/Finance-Plugin-for-Home-Assistant)
+- [Mail](https://github.com/doctarock/Mail-Plugin-for-Home-Assistant)
+- [Calendar](https://github.com/doctarock/Calendar-Plugin-For-Home-Assistant)
+- [Project](https://github.com/doctarock/Project-Plugin-for-Home-Assistant)
+
+## Related projects
+
+- [Speck](https://github.com/doctarock/Speck), a cognitive runtime for small local models, also built on Genesis
+- [AI suite](https://github.com/Pixel-Forge-AU/Hilbert-Unofficial-Suite/tree/main/ai-suite)
+
+## Contributing and support
+
+Issues, forks and pull requests are welcome. If Nova is useful to you, you can [buy me a coffee](https://buymeacoffee.com/pixelforgestudio).
+
+Nova is licensed under the [GNU GPL v3](LICENSE).

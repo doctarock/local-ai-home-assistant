@@ -1,116 +1,108 @@
-# Local AI Home Assistant Installation
+# Installing Nova 2
 
-## What Was Installed
-
-- Repository: `doctarock/Nova-Assistant`
-- Node dependencies in `nova-observer/node_modules`
-- Qdrant Docker service from `docker-compose.yml`
-- Observer UI running at `http://127.0.0.1:3220`
+Nova 2 is an alpha. The default plugins are included. See [What's in this release](../README.md#whats-in-this-release).
 
 ## Requirements
 
-- Node.js 18 or newer.
-- npm. On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked by execution policy.
-- Docker Desktop, running Linux containers.
-- Optional: Ollama at `http://127.0.0.1:11434` with the models named in `nova-observer/observer.config.json`.
+| Software | Needed for |
+|---|---|
+| Node.js 20 or newer | Running Nova |
+| [Ollama](https://ollama.com) | Local models |
+| Docker, running Linux containers | The tool sandbox, which chat and tasks need, and Qdrant |
+| Qdrant | Document search. Started with Docker below. |
 
-## Install From Scratch
+## 1. Install Nova
 
-From the folder where you want the project:
-
-```powershell
-Invoke-WebRequest -Uri https://github.com/doctarock/Nova-Assistant/archive/refs/heads/main.zip -OutFile Nova-Assistant-main.zip
-Expand-Archive -Path Nova-Assistant-main.zip -DestinationPath . -Force
-cd .\Nova-Assistant-main
+```bash
+git clone https://github.com/doctarock/local-ai-home-assistant.git
+cd local-ai-home-assistant
+npm install
 ```
 
-Install the observer dependencies:
+If PowerShell blocks `npm`, use `npm.cmd` instead.
 
-```powershell
-cd .\nova-observer
-npm.cmd install
+## 2. Set up models
+
+Nova looks for Ollama at `http://127.0.0.1:11434`. The default models are:
+
+```bash
+ollama pull qwen2.5:1.5b   # intake: conversation and planning
+ollama pull qwen3.5:9b     # worker: tasks that use tools
+ollama pull gemma3:1b      # helper: summaries and triage
 ```
 
-If `npm install` works in your shell, that is fine too. `npm.cmd` avoids PowerShell execution-policy blocking of `npm.ps1`.
+You can choose other models and endpoints in the **Brains** tab.
 
-## Start Services
+**Document search** also needs an embedding model, which isn't set up by default. Run `ollama pull nomic-embed-text`, then add a brain in the **Brains** tab that uses that model, with its kind set to **Worker** and its specialty set to **Retrieval**.
 
-Start Qdrant from the repository root:
+## 3. Set up the sandbox and Qdrant
 
-```powershell
-cd [working directory]
+From the repository folder:
+
+```bash
+docker build -t nova-safe .
 docker compose up -d qdrant
 ```
 
-Start the observer:
+Without the `nova-safe` image, Nova can't answer messages. Nova creates the sandbox container itself. If a tool needs another system program, add it to the `Dockerfile`, rebuild `nova-safe`, then remove the `nova2-sandbox` container so Nova recreates it.
 
-```powershell
-cd [your-install-path]\Nova-Assistant-main\nova-observer
-$env:QDRANT_URL = "http://127.0.0.1:6333"
-node server.js
+## 4. Start Nova
+
+```bash
+npm start
 ```
 
-Open:
+Open <http://127.0.0.1:3220>. Press `Ctrl+C` in the terminal to stop Nova.
 
-```text
-http://127.0.0.1:3220
-```
+## 5. Turn on voice
 
-The observer defaults are:
+Voice input uses the browser's speech recognition. Nova has been used with Chrome and Edge. These browsers may send audio to an online speech service, so voice input isn't fully local.
 
-- UI port: `3220`, controlled by `PORT`
-- Qdrant URL: `http://127.0.0.1:6333`, controlled by `QDRANT_URL`
-- Qdrant collection: `observer_chunks`, controlled by `QDRANT_COLLECTION`
-- Local Ollama endpoint: `http://127.0.0.1:11434`, configured in `nova-observer/observer.config.json`
+1. Click **Enable voice** and allow the microphone. You need to do this after each page load.
+2. Say **"Nova"**, then your request, then **"thank you"**.
 
-## Background Run On Windows
+If Nova doesn't hear you:
 
-To run the observer in the background and write logs beside the app:
+| What you see | What to try |
+|---|---|
+| "Last heard: nothing yet" | Check that the right microphone is the default in your system's sound settings and in the browser. Nova uses the browser's default microphone. |
+| "microphone permission denied" | Allow the microphone for `127.0.0.1:3220` in the browser. |
+| "recognition error: network" | The browser can't reach its speech service. Check your connection or try another browser. |
+| "Unknown speaker" or "commands blocked" | Record your voice again under **Nova → Trust → Capture voice**, or lower that record's voice threshold. A new microphone can cause this. |
 
-```powershell
-Start-Process -FilePath node `
-  -ArgumentList 'server.js' `
-  -WorkingDirectory '[your-install-path]\Nova-Assistant-main\nova-observer' `
-  -RedirectStandardOutput '[your-install-path]\Nova-Assistant-main\nova-observer\observer.out.log' `
-  -RedirectStandardError '[your-install-path]\Nova-Assistant-main\nova-observer\observer.err.log' `
-  -WindowStyle Hidden
-```
+## Installing more plugins
 
-Check it:
+- **From a Genesis catalog:** add plugin ids to `enabledPlugins` in `profiles/default.json`, then run `npm run plugins:sync -- --catalog <path-to-catalog>`.
+- **By hand:** put the plugin in its own folder under `plugins/`, with an entry file named `<name>-plugin.js`, and restart Nova.
 
-```powershell
-Invoke-WebRequest -UseBasicParsing http://127.0.0.1:3220/
-docker ps --filter name=nova-qdrant
-```
+Plugins run with Nova's own permissions, so only install ones you trust.
 
-Stop it:
+## Settings and data
 
-```powershell
-Get-Process node | Stop-Process
-docker compose down
-```
+Everything Nova writes goes in `runtime-data/`, which Git ignores. Its main settings file, `runtime-data/nova/observer.config.json`, is created on first start. Back up the folder to keep your data, or delete it to start again.
 
-If you run other Node apps, stop only the observer process rather than every `node` process.
+Passwords and tokens are kept in your operating system's keychain, through the **Secrets** tab.
 
-## Optional Ollama Setup
+## Environment variables
 
-The app can open without Ollama, but model-backed actions expect Ollama endpoints and models to be available. The default local endpoint is:
+All are optional.
 
-```text
-http://127.0.0.1:11434
-```
-
-The default config uses `qwen3:14b` as the default worker model. Install or edit models in `nova-observer/observer.config.json` to match your local Ollama setup.
-
-## Optional Environment Variables
-
-| Variable | Default | Description |
+| Variable | Default | Purpose |
 |---|---|---|
-| `PORT` | `3220` | Observer UI port |
-| `QDRANT_URL` | `http://127.0.0.1:6333` | Qdrant vector store URL |
-| `QDRANT_COLLECTION` | `observer_chunks` | Qdrant collection name |
-| `OBSERVER_UI_LOCK_INACTIVITY_MS` | `1800000` (30 min) | Voice UI lock inactivity timeout |
-| `OBSERVER_SERVER_UNLOCK_TOKEN` | _(random)_ | Pre-shared token for server-side unlock without voice |
-| `OBSERVER_EXTERNAL_PLUGIN_IMPORT_MODE` | `allowlist` | Plugin import trust mode (`allowlist` or `permissive`) |
+| `PORT` | `3220` | Web interface port |
+| `NOVA_HOST` | `127.0.0.1` | Address to listen on. Don't expose Nova to the internet. |
+| `NOVA_DATA_DIR` | `runtime-data` | Where settings and data are kept |
+| `NOVA_INPUT_DIR` | `runtime-data/input` | Files for Nova to read |
+| `NOVA_OUTPUT_DIR` | `runtime-data/output` | Files Nova produces |
+| `QDRANT_URL` | `http://127.0.0.1:6333` | Qdrant address |
+| `QDRANT_COLLECTION` | `observer_chunks` | Qdrant collection |
+| `NOVA_SANDBOX_IMAGE` | `nova-safe` | Sandbox image |
+| `NOVA_SANDBOX_CONTAINER` | `nova2-sandbox` | Sandbox container name |
+| `NOVA_SANDBOX_STATE_VOLUME` | `nova2-sandbox-state` | Sandbox storage volume |
+| `GENESIS_UI_LOCK_INACTIVITY_MS` | `1800000` (30 minutes) | Idle time before the voice lock returns |
+| `GENESIS_SERVER_UNLOCK_TOKEN` | random | Token for unlocking without voice |
 
-Missing optional plugins (`task-lifecycle-plugin.js`, `session-memory-plugin.js`, etc.) produce startup warnings but do not prevent the server from running.
+## Check that it's running
+
+- <http://127.0.0.1:3220/api/health> should return `{"ok":true}`.
+- `docker ps --filter name=nova` lists the containers, if you use them.
