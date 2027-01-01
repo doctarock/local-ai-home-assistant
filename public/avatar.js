@@ -9,6 +9,7 @@ import { FilmPass } from "/vendor/three/examples/jsm/postprocessing/FilmPass.js"
 import { RenderPixelatedPass } from "/vendor/three/examples/jsm/postprocessing/RenderPixelatedPass.js";
 import { RGBShiftShader } from "/vendor/three/examples/jsm/shaders/RGBShiftShader.js";
 import { VignetteShader } from "/vendor/three/examples/jsm/shaders/VignetteShader.js";
+import { createAvatarMouth } from "/avatar.mouth.js";
 
 // Names will not match, these were remapped due to incorrect naming in .glb
 const DEFAULT_ANIMATION_CATALOG = [
@@ -87,6 +88,7 @@ const state = {
   timer: new THREE.Timer(),
   mixer: null,
   model: null,
+  mouth: null,
   actions: new Map(),
   activeAction: null,
   idleClip: DEFAULT_IDLE_CLIP,
@@ -774,6 +776,7 @@ function beginSpeech(clipNames = []) {
 
 function endSpeech() {
   state.isSpeaking = false;
+  state.mouth?.stop();
   const pending = [...state.speechQueue];
   state.speechQueue = [];
   if (pending.length) {
@@ -803,6 +806,7 @@ function animate() {
   if (state.mixer) {
     state.mixer.update(delta);
   }
+  state.mouth?.update(delta);
   if (state.skyDome && state.camera) {
     state.skyDome.position.copy(state.camera.position);
     state.skyDome.rotation.y += 0.00016;
@@ -868,6 +872,8 @@ async function loadSkyDome() {
 }
 
 function clearCurrentModel() {
+  state.mouth?.dispose();
+  state.mouth = null;
   if (!state.scene || !state.model) {
     return;
   }
@@ -898,6 +904,11 @@ async function loadAvatarModel() {
   state.model = gltf.scene;
   state.scene.add(state.model);
   frameModel(state.model);
+  try {
+    state.mouth = createAvatarMouth({ renderer: state.renderer, model: state.model, modelPath });
+  } catch (error) {
+    console.warn("avatar mouth unavailable", error);
+  }
 
   state.mixer = new THREE.AnimationMixer(state.model);
   for (const clip of gltf.animations || []) {
@@ -1022,6 +1033,10 @@ window.agentAvatar = {
   },
   beginSpeech,
   endSpeech,
+  // the mouth follows each utterance: its text, then every word the voice reaches
+  speakWords: (text, rate) => state.mouth?.speak(text, rate),
+  reachedWord: (charIndex) => state.mouth?.reachedWord(charIndex),
+  closeMouth: () => state.mouth?.stop(),
   reloadAppearance,
   registerSceneAddon,
   getSceneContext: buildSceneAddonContext,

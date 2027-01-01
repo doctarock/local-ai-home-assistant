@@ -149,6 +149,14 @@ function presentPayloadSpeech(rawText, options = {}) {
         options.onStart?.();
         window.agentAvatar?.beginSpeech?.(prepared.clipNames);
       }
+      if (activeUtterance === utterance) {
+        window.agentAvatar?.speakWords?.(chunkText, utterance.rate);
+      }
+    };
+    utterance.onboundary = (event) => {
+      if (activeUtterance === utterance && event.name !== "sentence") {
+        window.agentAvatar?.reachedWord?.(event.charIndex);
+      }
     };
     utterance.onend = () => {
       if (retryTimer) {
@@ -157,6 +165,7 @@ function presentPayloadSpeech(rawText, options = {}) {
       }
       if (activeUtterance === utterance) {
         activeUtterance = null;
+        window.agentAvatar?.closeMouth?.();
       }
       const next = pendingUtteranceChunks.shift();
       if (next !== undefined) {

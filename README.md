@@ -69,7 +69,7 @@ For document search, voice and other models, see the [installation guide](docs/I
 - **Sandboxed tools:** tools run in a locked-down Docker container, not on your computer directly.
 - **Memory and document search:** Nova remembers lessons from past tasks and searches your files.
 - **Voice:** say "Nova" to start and "thank you" to finish.
-- **A 3D avatar** that reacts to the conversation.
+- **A 3D avatar** that reacts to the conversation and moves her mouth with the words she speaks. The mouth shapes follow the approach in [AI Video Call](https://github.com/bentay85/AI-Video-Call) by bentay85.
 - **Plugins** that add tools, tabs, hooks and scheduled jobs.
 
 ## Security

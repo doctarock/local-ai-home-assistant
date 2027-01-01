@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Nova's mouth now moves with the words she speaks. It works with the browser's own voices and re-syncs on each word the voice announces. Sounds are estimated from English spelling.
+
 ## 2026-12-24 2.0.0-alpha.0
 
 Nova is being refreshed after all. This release rebuilds it on the Genesis runtime.
